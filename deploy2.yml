@@ -1,0 +1,35 @@
+
+
+
+name: Deploiement Securise AWS
+
+# Le pipeline se declenche a chaque fois que vous poussez (push) sur la branche principale
+on:
+  push:
+    branches: [ main, master ]
+
+# CRITIQUE : Autorise GitHub Actions a demander des jetons temporaires (OIDC) a AWS
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test-aws-connection:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Recuperer le code de votre depot
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      # 2. Se connecter a AWS via OIDC avec votre Role IAM
+      - name: Connexion a AWS via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          # Votre vrai ARN configuré sur la console AWS
+          role-to-assume: arn:aws:iam::035260059063:role/github-cicd-deploy-role
+          aws-region: eu-north-1 # Région de Paris (à modifier si votre infrastructure est aill>
+
+      # 3. Tester la connexion en listant les VPC (votre politique minimale l'autorise)
+      - name: Tester la connexion AWS
+        run: |
+          aws ec2 describe-vpcs --output table
